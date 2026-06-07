@@ -1,0 +1,5 @@
+name: JumboMobs
+version: '1.0-SNAPSHOT'
+main: io.github.smile_ns.jumboMobs.JumboMobs
+api-version: '1.21'
+paperweight-mappings-namespace: mojang
