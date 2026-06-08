@@ -1,5 +1,6 @@
 package io.github.smile_ns.jumboMobs;
 
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.DifficultyInstance;
@@ -17,6 +18,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import org.bukkit.boss.BarStyle;
 import org.jspecify.annotations.NonNull;
@@ -116,18 +118,31 @@ public class CustomZombie extends net.minecraft.world.entity.monster.Zombie {
 
     @Override
     public boolean checkSpawnRules(@NonNull LevelAccessor level, @NonNull MobSpawnType spawnType) {
-        if (this.getY() < 32) {
-            return false;
+        int chunkX = ((this.getBlockX() >> 4) << 4);
+        int chunkZ = ((this.getBlockZ() >> 4) << 4);
+        int blockCount = 0;
+        for (int i = 0;i < 16 * 32 * 16;i++) {
+            int[] pos = indexToPos(i);
+            BlockState block = level.getBlockState(new BlockPos(
+                    pos[0] + chunkX, pos[1] + this.getBlockY(), pos[2] + chunkZ
+            ));
+            if (!block.isAir()) blockCount++;
         }
+
+        if (blockCount >= 2048) return false;
+
         return super.checkSpawnRules(level, spawnType);
     }
 
+    private static int[] indexToPos(int i) {
+        return new int[]{i & 15, i >> 8, (i >> 4) & 15};
+    }
     @Override
     public boolean isWithinMeleeAttackRange(LivingEntity target) {
         EntityDimensions dimensions = this.getDimensions(this.getPose());
         float width = dimensions.width();
         float height = dimensions.height();
-        double reach = width + 1.5;
+        double reach = width/2 + 1.5;
         double dx = this.getX() - target.getX();
         double dy = this.getY() - target.getY();
         double dz = this.getZ() - target.getZ();
@@ -175,7 +190,7 @@ public class CustomZombie extends net.minecraft.world.entity.monster.Zombie {
     @Override
     public boolean hurt(DamageSource source, float amount) {
         if (source.type().equals(this.damageSources().inWall().type())) {
-            amount *= 16.0F; // 窒息ダメージを16倍
+            amount *= 16.0F;
         }
         return super.hurt(source, amount);
     }

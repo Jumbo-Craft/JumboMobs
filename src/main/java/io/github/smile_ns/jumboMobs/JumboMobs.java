@@ -33,9 +33,9 @@ public final class JumboMobs extends JavaPlugin  implements Listener {
             event.setCancelled(true);
             isSpawningCustomZombie = true;
             Location loc = event.getLocation();
-            int alginX = ((loc.getBlockX() >> 4) << 4) + 8;
-            int alginZ = ((loc.getBlockZ() >> 4) << 4) + 8;
-            loc = loc.set(alginX, loc.getY(), alginZ);
+            int chunkX = ((loc.getBlockX() >> 4) << 4);
+            int chunkZ = ((loc.getBlockZ() >> 4) << 4);
+            loc.set(chunkX + 8, loc.getY(), chunkZ + 8);
             spawnCustomZombie(loc);
             isSpawningCustomZombie = false;
         }
@@ -57,10 +57,12 @@ public final class JumboMobs extends JavaPlugin  implements Listener {
                 location.getPitch()
         );
 
+        if (!zombie.checkSpawnRules(nmsWorld, MobSpawnType.NATURAL)) return;
+
         zombie.finalizeSpawn(
                 nmsWorld,
                 nmsWorld.getCurrentDifficultyAt(zombie.blockPosition()),
-                MobSpawnType.COMMAND,
+                MobSpawnType.NATURAL,
                 null
         );
 
