@@ -20,6 +20,7 @@ import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import org.bukkit.boss.BarStyle;
 import org.jspecify.annotations.NonNull;
 
@@ -84,7 +85,6 @@ public class CustomZombie extends net.minecraft.world.entity.monster.Zombie {
     public SpawnGroupData finalizeSpawn(@NonNull ServerLevelAccessor level, @NonNull DifficultyInstance difficulty, MobSpawnType spawnType, SpawnGroupData spawnGroupData) {
         SpawnGroupData data = super.finalizeSpawn(level, difficulty, spawnType, spawnGroupData);
         setGiantAttribute(Attributes.SCALE, 16.0);
-        setGiantAttribute(Attributes.MOVEMENT_SPEED, 2.0);
         setGiantAttribute(Attributes.JUMP_STRENGTH, 16.0);
         setGiantAttribute(Attributes.GRAVITY, 16.0);
         setGiantAttribute(Attributes.MAX_HEALTH, 16.0);
@@ -219,5 +219,11 @@ public class CustomZombie extends net.minecraft.world.entity.monster.Zombie {
             }
         }
         super.doPush(other);
+    }
+
+    @Override
+    public void move(MoverType type, Vec3 movement) {
+        Vec3 newVec = type == MoverType.SELF ? movement.multiply(new Vec3(3.0, 1.0, 3.0)) : movement;
+        super.move(type, newVec);
     }
 }
